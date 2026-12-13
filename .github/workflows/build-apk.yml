@@ -31,7 +31,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip SignSpeakAI_Android_Project (4).zip -d work
+          unzip ./*.zip -d work
 
       - name: Download hand detection model
         run: |
