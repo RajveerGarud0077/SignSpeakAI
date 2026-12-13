@@ -1,0 +1,48 @@
+
+name: Build SignSpeak AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract project
+        run: |
+          unzip SignSpeakAI_Android_Project.zip -d work
+
+      - name: Download hand detection model
+        run: |
+          mkdir -p work/SignSpeakAI_Android/app/src/main/assets
+          curl -L --fail \
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" \
+            -o work/SignSpeakAI_Android/app/src/main/assets/hand_landmarker.task
+
+      - name: Build APK
+        run: |
+          cd work/SignSpeakAI_Android
+          gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignSpeakAI-APK
+          path: work/SignSpeakAI_Android/app/build/outputs/apk/debug/app-debug.apk
