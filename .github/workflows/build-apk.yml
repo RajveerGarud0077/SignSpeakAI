@@ -29,9 +29,12 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-            - name: Extract project
+      
+      - name: Extract project
         run: |
-          unzip "SignSpeakAI_Android_Project_FIXED.zip" -d work
+          mkdir -p work
+          unzip SignSpeakAI_Android_Project_FIXED.zip -d work
+
 
       - name: Download hand detection model
         run: |
